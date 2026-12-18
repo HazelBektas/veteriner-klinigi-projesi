@@ -1,0 +1,90 @@
+@model IEnumerable<VetKlinik.Models.Randevu>
+@using VetKlinik.Models
+@{
+    ViewData["Title"] = "Randevu Yönetimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevu Yönetimi</h2>
+    @if (User.IsInRole("Admin"))
+    {
+        <div>
+            <a asp-action="Hizmetler" class="btn btn-outline-primary btn-sm">Hizmetler</a>
+            <a asp-action="Veterinerler" class="btn btn-outline-secondary btn-sm">Veterinerler</a>
+        </div>
+    }
+</div>
+
+@if (TempData["Basari"] != null)
+{
+    <div class="alert alert-success">@TempData["Basari"]</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı bir randevu bulunmamaktadır.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Tarih / Saat</th>
+                    <th>Hayvan / Sahip</th>
+                    <th>Hizmet</th>
+                    <th>Hekim</th>
+                    <th>Durum</th>
+                    <th style="min-width: 280px;">Durum ve Muayene Notu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.BaslangicTarihSaat.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <strong>@r.EvcilHayvan.Ad</strong> (@r.EvcilHayvan.Tur)<br />
+                            <small class="text-muted">@r.EvcilHayvan.Sahip.FullName</small>
+                        </td>
+                        <td>@r.Hizmet.Ad<br /><small class="text-muted">@r.SureDakika dk - @r.Ucret.ToString("N2") ₺</small></td>
+                        <td>@r.Veteriner.AdSoyad</td>
+                        <td>
+                            @if (r.Durum == RandevuDurumu.Bekliyor)
+                            {
+                                <span class="badge bg-warning text-dark">Bekliyor</span>
+                            }
+                            else if (r.Durum == RandevuDurumu.Onaylandi)
+                            {
+                                <span class="badge bg-success">Onaylandı</span>
+                            }
+                            else if (r.Durum == RandevuDurumu.Reddedildi)
+                            {
+                                <span class="badge bg-danger">Reddedildi</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Tamamlandı</span>
+                            }
+                        </td>
+                        <td>
+                            <form asp-action="RandevuGuncelle" method="post" class="d-flex flex-column gap-2">
+                                <input type="hidden" name="id" value="@r.Id" />
+                                <textarea name="muayeneNotu" class="form-control form-control-sm" rows="2" placeholder="Muayene notu...">@r.MuayeneNotu</textarea>
+                                <div class="d-flex gap-2">
+                                    <select name="durum" class="form-select form-select-sm">
+                                        <option value="@RandevuDurumu.Bekliyor" selected="@(r.Durum == RandevuDurumu.Bekliyor)">Bekliyor</option>
+                                        <option value="@RandevuDurumu.Onaylandi" selected="@(r.Durum == RandevuDurumu.Onaylandi)">Onaylandı</option>
+                                        <option value="@RandevuDurumu.Reddedildi" selected="@(r.Durum == RandevuDurumu.Reddedildi)">Reddedildi</option>
+                                        <option value="@RandevuDurumu.Tamamlandi" selected="@(r.Durum == RandevuDurumu.Tamamlandi)">Tamamlandı</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">Kaydet</button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
