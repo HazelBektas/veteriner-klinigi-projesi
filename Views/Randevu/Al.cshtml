@@ -106,8 +106,10 @@ else
             veri.forEach(slot => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'btn btn-outline-primary btn-sm m-1 slot-btn';
-                btn.textContent = `${slot.veterinerAdi} | ${slot.baslangic} - ${slot.bitis}`;
+                btn.className = slot.doluMu
+                    ? 'btn btn-outline-danger btn-sm m-1 slot-btn'
+                    : 'btn btn-outline-primary btn-sm m-1 slot-btn';
+                btn.textContent = `${slot.veterinerAdi} | ${slot.baslangic} - ${slot.bitis}${slot.doluMu ? ' [Dolu]' : ''}`;
                 btn.onclick = () => {
                     document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('active'));
                     btn.classList.add('active');

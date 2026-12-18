@@ -56,14 +56,15 @@ namespace VetKlinik.Controllers
         [HttpGet]
         public async Task<IActionResult> UygunSaatler(int hizmetId, DateTime tarih)
         {
-            var saatler = await _clinicService.UygunSaatleriGetirAsync(hizmetId, tarih);
+            var saatler = await _clinicService.UygunSaatleriGetirAsync(hizmetId, tarih, dolulariDahilEt: true);
             var sonuc = saatler.Select(s => new
             {
                 veterinerId = s.VeterinerId,
                 veterinerAdi = s.VeterinerAdi,
                 uzmanlikAlani = s.UzmanlikAlani,
                 baslangic = s.BaslangicSaati.ToString(@"hh\:mm"),
-                bitis = s.BitisSaati.ToString(@"hh\:mm")
+                bitis = s.BitisSaati.ToString(@"hh\:mm"),
+                doluMu = s.DoluMu
             });
 
             return Json(sonuc);

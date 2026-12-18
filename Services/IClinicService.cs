@@ -7,7 +7,8 @@ namespace VetKlinik.Services
         string VeterinerAdi,
         string UzmanlikAlani,
         TimeSpan BaslangicSaati,
-        TimeSpan BitisSaati
+        TimeSpan BitisSaati,
+        bool DoluMu = false
     );
 
     public record AsiTakvimiDto(
@@ -24,8 +25,8 @@ namespace VetKlinik.Services
 
     public interface IClinicService
     {
-        Task<List<UygunSaatDto>> UygunSaatleriGetirAsync(int hizmetId, DateTime tarih);
         Task<List<AsiTakvimiDto>> AsiTakviminiGetirAsync(string sahipId, string? hayvanAdi = null);
         Task<IslemSonucu> RandevuOlusturAsync(string sahipId, int evcilHayvanId, int hizmetId, int veterinerId, DateTime baslangicTarihSaat);
+        Task<List<UygunSaatDto>> UygunSaatleriGetirAsync(int hizmetId, DateTime tarih, bool dolulariDahilEt = false);
     }
 }

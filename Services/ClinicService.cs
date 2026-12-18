@@ -14,7 +14,7 @@ namespace VetKlinik.Services
         }
 
         // Seçilen hizmet ve tarih için uygun hekim ve boş saat aralıklarını hesaplar
-        public async Task<List<UygunSaatDto>> UygunSaatleriGetirAsync(int hizmetId, DateTime tarih)
+        public async Task<List<UygunSaatDto>> UygunSaatleriGetirAsync(int hizmetId, DateTime tarih, bool dolulariDahilEt = false)
         {
             var hizmet = await _context.Hizmetler.FindAsync(hizmetId);
             if (hizmet == null)
@@ -58,14 +58,15 @@ namespace VetKlinik.Services
                         return slotBaslangic < rBitis && slotBitis > rBaslangic;
                     });
 
-                    if (!cakismaVar)
+                    if (!cakismaVar || dolulariDahilEt)
                     {
                         sonuc.Add(new UygunSaatDto(
                             vet.Id,
                             vet.AdSoyad,
                             vet.UzmanlikAlani,
                             suAn,
-                            suAn + sure
+                            suAn + sure,
+                            cakismaVar
                         ));
                     }
                 }
