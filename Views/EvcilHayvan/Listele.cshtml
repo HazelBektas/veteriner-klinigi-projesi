@@ -1,0 +1,45 @@
+@model IEnumerable<VetKlinik.Models.EvcilHayvan>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Evcil Hayvanlarım</h2>
+    <a asp-action="Ekle" class="btn btn-primary">+ Yeni Hayvan Ekle</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        Henüz kayıtlı bir evcil hayvanınız bulunmuyor. Sağ üstteki butondan yeni kayıt ekleyebilirsiniz.
+    </div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach (var h in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h5 class="card-title">@h.Ad</h5>
+                        <p class="card-text mb-1"><strong>Tür:</strong> @h.Tur</p>
+                        <p class="card-text mb-1"><strong>Irk:</strong> @(string.IsNullOrEmpty(h.Irk) ? "-" : h.Irk)</p>
+                        <p class="card-text mb-1"><strong>Doğum Tarihi:</strong> @h.DogumTarihi.ToString("dd.MM.yyyy")</p>
+                        <p class="card-text mb-1"><strong>Kilo:</strong> @h.KiloKg kg</p>
+                        <p class="card-text"><strong>Kayıtlı Aşı Sayısı:</strong> @h.AsiKayitlari.Count</p>
+                    </div>
+                    <div class="card-footer bg-transparent d-flex justify-content-between">
+                        <div>
+                            <a asp-action="Asilar" asp-route-id="@h.Id" class="btn btn-outline-success btn-sm">Aşılar</a>
+                            <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-outline-secondary btn-sm">Düzenle</a>
+                        </div>
+                        <form asp-action="Sil" asp-route-id="@h.Id" method="post" onsubmit="return confirm('@h.Ad kaydını silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

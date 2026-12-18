@@ -1,0 +1,66 @@
+@model VetKlinik.Models.EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad + " - Aşı Takvimi";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.Ad - Aşı Takvimi</h2>
+    <a asp-action="Listele" class="btn btn-secondary btn-sm">Listeye Dön</a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Yeni Aşı Kaydı Ekle</h5>
+        <form asp-action="AsiEkle" method="post" class="row g-3">
+            <input type="hidden" name="evcilHayvanId" value="@Model.Id" />
+            <div class="col-md-4">
+                <label class="form-label">Aşı Adı</label>
+                <input type="text" name="asiAdi" class="form-control" placeholder="Örn: Karma, Kuduz" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Yapıldığı Tarih</label>
+                <input type="date" name="yapildigiTarih" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Sonraki Doz Tarihi</label>
+                <input type="date" name="sonrakiDozTarihi" class="form-control" />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-success w-100">Ekle</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.AsiKayitlari.Any())
+{
+    <div class="alert alert-light border">Bu evcil hayvan için henüz aşı kaydı girilmemiş.</div>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead class="table-light">
+            <tr>
+                <th>Aşı Adı</th>
+                <th>Yapıldığı Tarih</th>
+                <th>Sonraki Doz Tarihi</th>
+                <th style="width: 100px;">İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model.AsiKayitlari)
+            {
+                <tr>
+                    <td>@a.AsiAdi</td>
+                    <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                    <td>@(a.SonrakiDozTarihi.HasValue ? a.SonrakiDozTarihi.Value.ToString("dd.MM.yyyy") : "-")</td>
+                    <td>
+                        <form asp-action="AsiSil" asp-route-id="@a.Id" method="post" onsubmit="return confirm('Bu aşı kaydını silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
