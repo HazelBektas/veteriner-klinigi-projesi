@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
+using Microsoft.AspNetCore.Identity;
 
 namespace VetKlinik.Controllers
 {
@@ -10,10 +11,12 @@ namespace VetKlinik.Controllers
     public class YonetimController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
 
-        public YonetimController(ApplicationDbContext context)
+        public YonetimController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
         {
             _context = context;
+            _userManager = userManager;
         }
 
         // Tüm randevuları listeler (Admin ve Veteriner)
@@ -146,5 +149,98 @@ namespace VetKlinik.Controllers
 
             return View(veterinerler);
         }
+        [Authorize(Roles = "Admin")]
+[HttpGet]
+public async Task<IActionResult> VeterinerEkle()
+{
+    ViewBag.Hizmetler = await _context.Hizmetler.OrderBy(h => h.Ad).ToListAsync();
+    return View();
+}
+
+[Authorize(Roles = "Admin")]
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> VeterinerEkle(
+    string adSoyad,
+    string uzmanlikAlani,
+    string email,
+    string sifre,
+    int[]? seciliHizmetler)
+{
+    if (string.IsNullOrWhiteSpace(adSoyad) || string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(sifre))
+    {
+        ModelState.AddModelError("", "Ad Soyad, E-posta ve Şifre alanları zorunludur.");
+        ViewBag.Hizmetler = await _context.Hizmetler.OrderBy(h => h.Ad).ToListAsync();
+        return View();
+    }
+
+    var mevcutKullanici = await _userManager.FindByEmailAsync(email);
+    if (mevcutKullanici != null)
+    {
+        ModelState.AddModelError("", "Bu e-posta adresi zaten kayıtlı.");
+        ViewBag.Hizmetler = await _context.Hizmetler.OrderBy(h => h.Ad).ToListAsync();
+        return View();
+    }
+
+    var kullanici = new ApplicationUser
+    {
+        UserName = email,
+        Email = email,
+        FullName = adSoyad,
+        EmailConfirmed = true
+    };
+
+    var sonuc = await _userManager.CreateAsync(kullanici, sifre);
+    if (!sonuc.Succeeded)
+    {
+        foreach (var err in sonuc.Errors)
+            ModelState.AddModelError("", err.Description);
+
+        ViewBag.Hizmetler = await _context.Hizmetler.OrderBy(h => h.Ad).ToListAsync();
+        return View();
+    }
+
+    await _userManager.AddToRoleAsync(kullanici, "Veteriner");
+
+    var veteriner = new Veteriner
+    {
+        AdSoyad = adSoyad,
+        UzmanlikAlani = uzmanlikAlani ?? "Genel",
+        UserId = kullanici.Id
+    };
+
+    _context.Veterinerler.Add(veteriner);
+    await _context.SaveChangesAsync();
+
+    // Seçilen hizmetleri bağla
+    if (seciliHizmetler != null)
+    {
+        foreach (var hizmetId in seciliHizmetler)
+        {
+            _context.VeterinerHizmetler.Add(new VeterinerHizmet
+            {
+                VeterinerId = veteriner.Id,
+                HizmetId = hizmetId
+            });
+        }
+    }
+
+    // Varsayılan hafta içi 09:00 - 17:00 çalışma programı ekle
+    DayOfWeek[] gunler = { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
+    foreach (var gun in gunler)
+    {
+        _context.VeterinerProgramlari.Add(new VeterinerProgrami
+        {
+            VeterinerId = veteriner.Id,
+            Gun = gun,
+            BaslangicSaati = new TimeSpan(9, 0, 0),
+            BitisSaati = new TimeSpan(17, 0, 0)
+        });
+    }
+
+    await _context.SaveChangesAsync();
+    TempData["Basari"] = $"{adSoyad} veteriner hekim olarak eklendi.";
+    return RedirectToAction(nameof(Veterinerler));
+}
     }
 }
