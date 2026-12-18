@@ -9,6 +9,6 @@ namespace VetKlinik.Models
         [StringLength(100)]
         public string FullName { get; set; } = string.Empty;
 
-        public ICollection<Pet> Pets { get; set; } = new List<Pet>();
+        public ICollection<EvcilHayvan> EvcilHayvanlar { get; set; } = new List<EvcilHayvan>();
     }
 }

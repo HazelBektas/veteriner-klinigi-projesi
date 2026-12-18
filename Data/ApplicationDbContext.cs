@@ -11,39 +11,39 @@ namespace VetKlinik.Data
         {
         }
 
-        public DbSet<Service> Services => Set<Service>();
-        public DbSet<Veterinarian> Veterinarians => Set<Veterinarian>();
-        public DbSet<VeterinarianService> VeterinarianServices => Set<VeterinarianService>();
-        public DbSet<VeterinarianSchedule> VeterinarianSchedules => Set<VeterinarianSchedule>();
-        public DbSet<Pet> Pets => Set<Pet>();
-        public DbSet<Vaccination> Vaccinations => Set<Vaccination>();
-        public DbSet<Appointment> Appointments => Set<Appointment>();
+        public DbSet<Hizmet> Hizmetler => Set<Hizmet>();
+        public DbSet<Veteriner> Veterinerler => Set<Veteriner>();
+        public DbSet<VeterinerHizmet> VeterinerHizmetler => Set<VeterinerHizmet>();
+        public DbSet<VeterinerProgrami> VeterinerProgramlari => Set<VeterinerProgrami>();
+        public DbSet<EvcilHayvan> EvcilHayvanlar => Set<EvcilHayvan>();
+        public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
+        public DbSet<Randevu> Randevular => Set<Randevu>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
 
             // Veteriner - Hizmet çoka-çok birleşik anahtar
-            builder.Entity<VeterinarianService>()
-                .HasKey(vs => new { vs.VeterinarianId, vs.ServiceId });
+            builder.Entity<VeterinerHizmet>()
+                .HasKey(vh => new { vh.VeterinerId, vh.HizmetId });
 
-            builder.Entity<VeterinarianService>()
-                .HasOne(vs => vs.Veterinarian)
-                .WithMany(v => v.VeterinarianServices)
-                .HasForeignKey(vs => vs.VeterinarianId);
+            builder.Entity<VeterinerHizmet>()
+                .HasOne(vh => vh.Veteriner)
+                .WithMany(v => v.VeterinerHizmetler)
+                .HasForeignKey(vh => vh.VeterinerId);
 
-            builder.Entity<VeterinarianService>()
-                .HasOne(vs => vs.Service)
-                .WithMany(s => s.VeterinarianServices)
-                .HasForeignKey(vs => vs.ServiceId);
+            builder.Entity<VeterinerHizmet>()
+                .HasOne(vh => vh.Hizmet)
+                .WithMany(h => h.VeterinerHizmetler)
+                .HasForeignKey(vh => vh.HizmetId);
 
-            // Fiyat hassasiyeti
-            builder.Entity<Service>()
-                .Property(s => s.Price)
+            // Ücret hassasiyeti
+            builder.Entity<Hizmet>()
+                .Property(h => h.Ucret)
                 .HasPrecision(10, 2);
 
-            builder.Entity<Appointment>()
-                .Property(a => a.Price)
+            builder.Entity<Randevu>()
+                .Property(r => r.Ucret)
                 .HasPrecision(10, 2);
         }
     }

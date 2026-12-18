@@ -2,23 +2,23 @@ using System.ComponentModel.DataAnnotations;
 
 namespace VetKlinik.Models
 {
-    public class Vaccination
+    public class AsiKaydi
     {
         public int Id { get; set; }
 
         [Required]
-        public int PetId { get; set; }
-        public Pet Pet { get; set; } = null!;
+        public int EvcilHayvanId { get; set; }
+        public EvcilHayvan EvcilHayvan { get; set; } = null!;
 
         [Required(ErrorMessage = "Aşı adı zorunludur.")]
         [StringLength(100)]
-        public string VaccineName { get; set; } = string.Empty;
+        public string AsiAdi { get; set; } = string.Empty;
 
         [Required]
         [DataType(DataType.Date)]
-        public DateTime DateAdministered { get; set; }
+        public DateTime YapildigiTarih { get; set; }
 
         [DataType(DataType.Date)]
-        public DateTime? NextDoseDate { get; set; }
+        public DateTime? SonrakiDozTarihi { get; set; }
     }
 }

@@ -52,19 +52,19 @@ namespace VetKlinik.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Services",
+                name: "Hizmetler",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    Name = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    Description = table.Column<string>(type: "TEXT", maxLength: 300, nullable: true),
-                    DurationMinutes = table.Column<int>(type: "INTEGER", nullable: false),
-                    Price = table.Column<decimal>(type: "TEXT", precision: 10, scale: 2, nullable: false)
+                    Ad = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    Aciklama = table.Column<string>(type: "TEXT", maxLength: 300, nullable: true),
+                    SureDakika = table.Column<int>(type: "INTEGER", nullable: false),
+                    Ucret = table.Column<decimal>(type: "TEXT", precision: 10, scale: 2, nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Services", x => x.Id);
+                    table.PrimaryKey("PK_Hizmetler", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -174,170 +174,160 @@ namespace VetKlinik.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "Pets",
+                name: "EvcilHayvanlar",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    OwnerId = table.Column<string>(type: "TEXT", nullable: false),
-                    Name = table.Column<string>(type: "TEXT", maxLength: 50, nullable: false),
-                    Species = table.Column<string>(type: "TEXT", maxLength: 50, nullable: false),
-                    Breed = table.Column<string>(type: "TEXT", maxLength: 50, nullable: true),
-                    BirthDate = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    WeightKg = table.Column<double>(type: "REAL", nullable: false),
-                    PhotoUrl = table.Column<string>(type: "TEXT", nullable: true)
+                    SahipId = table.Column<string>(type: "TEXT", nullable: false),
+                    Ad = table.Column<string>(type: "TEXT", maxLength: 50, nullable: false),
+                    Tur = table.Column<string>(type: "TEXT", maxLength: 50, nullable: false),
+                    Irk = table.Column<string>(type: "TEXT", maxLength: 50, nullable: true),
+                    DogumTarihi = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    KiloKg = table.Column<double>(type: "REAL", nullable: false),
+                    FotografUrl = table.Column<string>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Pets", x => x.Id);
+                    table.PrimaryKey("PK_EvcilHayvanlar", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Pets_AspNetUsers_OwnerId",
-                        column: x => x.OwnerId,
+                        name: "FK_EvcilHayvanlar_AspNetUsers_SahipId",
+                        column: x => x.SahipId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Veterinarians",
+                name: "Veterinerler",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
                     UserId = table.Column<string>(type: "TEXT", nullable: true),
-                    FullName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    Specialty = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false)
+                    AdSoyad = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    UzmanlikAlani = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Veterinarians", x => x.Id);
+                    table.PrimaryKey("PK_Veterinerler", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Veterinarians_AspNetUsers_UserId",
+                        name: "FK_Veterinerler_AspNetUsers_UserId",
                         column: x => x.UserId,
                         principalTable: "AspNetUsers",
                         principalColumn: "Id");
                 });
 
             migrationBuilder.CreateTable(
-                name: "Vaccinations",
+                name: "AsiKayitlari",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    PetId = table.Column<int>(type: "INTEGER", nullable: false),
-                    VaccineName = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    DateAdministered = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    NextDoseDate = table.Column<DateTime>(type: "TEXT", nullable: true)
+                    EvcilHayvanId = table.Column<int>(type: "INTEGER", nullable: false),
+                    AsiAdi = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    YapildigiTarih = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    SonrakiDozTarihi = table.Column<DateTime>(type: "TEXT", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Vaccinations", x => x.Id);
+                    table.PrimaryKey("PK_AsiKayitlari", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Vaccinations_Pets_PetId",
-                        column: x => x.PetId,
-                        principalTable: "Pets",
+                        name: "FK_AsiKayitlari_EvcilHayvanlar_EvcilHayvanId",
+                        column: x => x.EvcilHayvanId,
+                        principalTable: "EvcilHayvanlar",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "Appointments",
+                name: "Randevular",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "INTEGER", nullable: false)
                         .Annotation("Sqlite:Autoincrement", true),
-                    PetId = table.Column<int>(type: "INTEGER", nullable: false),
-                    ServiceId = table.Column<int>(type: "INTEGER", nullable: false),
-                    VeterinarianId = table.Column<int>(type: "INTEGER", nullable: false),
-                    StartDateTime = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    DurationMinutes = table.Column<int>(type: "INTEGER", nullable: false),
-                    Price = table.Column<decimal>(type: "TEXT", precision: 10, scale: 2, nullable: false),
-                    Status = table.Column<int>(type: "INTEGER", nullable: false),
-                    ExaminationNote = table.Column<string>(type: "TEXT", maxLength: 1000, nullable: true)
+                    EvcilHayvanId = table.Column<int>(type: "INTEGER", nullable: false),
+                    HizmetId = table.Column<int>(type: "INTEGER", nullable: false),
+                    VeterinerId = table.Column<int>(type: "INTEGER", nullable: false),
+                    BaslangicTarihSaat = table.Column<DateTime>(type: "TEXT", nullable: false),
+                    SureDakika = table.Column<int>(type: "INTEGER", nullable: false),
+                    Ucret = table.Column<decimal>(type: "TEXT", precision: 10, scale: 2, nullable: false),
+                    Durum = table.Column<int>(type: "INTEGER", nullable: false),
+                    MuayeneNotu = table.Column<string>(type: "TEXT", maxLength: 1000, nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Appointments", x => x.Id);
+                    table.PrimaryKey("PK_Randevular", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_Appointments_Pets_PetId",
-                        column: x => x.PetId,
-                        principalTable: "Pets",
+                        name: "FK_Randevular_EvcilHayvanlar_EvcilHayvanId",
+                        column: x => x.EvcilHayvanId,
+                        principalTable: "EvcilHayvanlar",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Appointments_Services_ServiceId",
-                        column: x => x.ServiceId,
-                        principalTable: "Services",
+                        name: "FK_Randevular_Hizmetler_HizmetId",
+                        column: x => x.HizmetId,
+                        principalTable: "Hizmetler",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                     table.ForeignKey(
-                        name: "FK_Appointments_Veterinarians_VeterinarianId",
-                        column: x => x.VeterinarianId,
-                        principalTable: "Veterinarians",
+                        name: "FK_Randevular_Veterinerler_VeterinerId",
+                        column: x => x.VeterinerId,
+                        principalTable: "Veterinerler",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "VeterinarianSchedules",
+                name: "VeterinerHizmetler",
                 columns: table => new
                 {
-                    Id = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    VeterinarianId = table.Column<int>(type: "INTEGER", nullable: false),
-                    DayOfWeek = table.Column<int>(type: "INTEGER", nullable: false),
-                    StartTime = table.Column<TimeSpan>(type: "TEXT", nullable: false),
-                    EndTime = table.Column<TimeSpan>(type: "TEXT", nullable: false)
+                    VeterinerId = table.Column<int>(type: "INTEGER", nullable: false),
+                    HizmetId = table.Column<int>(type: "INTEGER", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_VeterinarianSchedules", x => x.Id);
+                    table.PrimaryKey("PK_VeterinerHizmetler", x => new { x.VeterinerId, x.HizmetId });
                     table.ForeignKey(
-                        name: "FK_VeterinarianSchedules_Veterinarians_VeterinarianId",
-                        column: x => x.VeterinarianId,
-                        principalTable: "Veterinarians",
+                        name: "FK_VeterinerHizmetler_Hizmetler_HizmetId",
+                        column: x => x.HizmetId,
+                        principalTable: "Hizmetler",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_VeterinerHizmetler_Veterinerler_VeterinerId",
+                        column: x => x.VeterinerId,
+                        principalTable: "Veterinerler",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateTable(
-                name: "VeterinarianServices",
+                name: "VeterinerProgramlari",
                 columns: table => new
                 {
-                    VeterinarianId = table.Column<int>(type: "INTEGER", nullable: false),
-                    ServiceId = table.Column<int>(type: "INTEGER", nullable: false)
+                    Id = table.Column<int>(type: "INTEGER", nullable: false)
+                        .Annotation("Sqlite:Autoincrement", true),
+                    VeterinerId = table.Column<int>(type: "INTEGER", nullable: false),
+                    Gun = table.Column<int>(type: "INTEGER", nullable: false),
+                    BaslangicSaati = table.Column<TimeSpan>(type: "TEXT", nullable: false),
+                    BitisSaati = table.Column<TimeSpan>(type: "TEXT", nullable: false)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_VeterinarianServices", x => new { x.VeterinarianId, x.ServiceId });
+                    table.PrimaryKey("PK_VeterinerProgramlari", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_VeterinarianServices_Services_ServiceId",
-                        column: x => x.ServiceId,
-                        principalTable: "Services",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                    table.ForeignKey(
-                        name: "FK_VeterinarianServices_Veterinarians_VeterinarianId",
-                        column: x => x.VeterinarianId,
-                        principalTable: "Veterinarians",
+                        name: "FK_VeterinerProgramlari_Veterinerler_VeterinerId",
+                        column: x => x.VeterinerId,
+                        principalTable: "Veterinerler",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_Appointments_PetId",
-                table: "Appointments",
-                column: "PetId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Appointments_ServiceId",
-                table: "Appointments",
-                column: "ServiceId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_Appointments_VeterinarianId",
-                table: "Appointments",
-                column: "VeterinarianId");
+                name: "IX_AsiKayitlari_EvcilHayvanId",
+                table: "AsiKayitlari",
+                column: "EvcilHayvanId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_AspNetRoleClaims_RoleId",
@@ -377,36 +367,46 @@ namespace VetKlinik.Migrations
                 unique: true);
 
             migrationBuilder.CreateIndex(
-                name: "IX_Pets_OwnerId",
-                table: "Pets",
-                column: "OwnerId");
+                name: "IX_EvcilHayvanlar_SahipId",
+                table: "EvcilHayvanlar",
+                column: "SahipId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Vaccinations_PetId",
-                table: "Vaccinations",
-                column: "PetId");
+                name: "IX_Randevular_EvcilHayvanId",
+                table: "Randevular",
+                column: "EvcilHayvanId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_Veterinarians_UserId",
-                table: "Veterinarians",
+                name: "IX_Randevular_HizmetId",
+                table: "Randevular",
+                column: "HizmetId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Randevular_VeterinerId",
+                table: "Randevular",
+                column: "VeterinerId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_VeterinerHizmetler_HizmetId",
+                table: "VeterinerHizmetler",
+                column: "HizmetId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Veterinerler_UserId",
+                table: "Veterinerler",
                 column: "UserId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_VeterinarianSchedules_VeterinarianId",
-                table: "VeterinarianSchedules",
-                column: "VeterinarianId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_VeterinarianServices_ServiceId",
-                table: "VeterinarianServices",
-                column: "ServiceId");
+                name: "IX_VeterinerProgramlari_VeterinerId",
+                table: "VeterinerProgramlari",
+                column: "VeterinerId");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropTable(
-                name: "Appointments");
+                name: "AsiKayitlari");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoleClaims");
@@ -424,25 +424,25 @@ namespace VetKlinik.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "Vaccinations");
+                name: "Randevular");
 
             migrationBuilder.DropTable(
-                name: "VeterinarianSchedules");
+                name: "VeterinerHizmetler");
 
             migrationBuilder.DropTable(
-                name: "VeterinarianServices");
+                name: "VeterinerProgramlari");
 
             migrationBuilder.DropTable(
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
-                name: "Pets");
+                name: "EvcilHayvanlar");
 
             migrationBuilder.DropTable(
-                name: "Services");
+                name: "Hizmetler");
 
             migrationBuilder.DropTable(
-                name: "Veterinarians");
+                name: "Veterinerler");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");

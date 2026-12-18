@@ -14,17 +14,17 @@ namespace VetKlinik.Data
             var roleManager = serviceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-            // 1. Roller
-            string[] roles = { "Admin", "Veteriner", "Uye" };
-            foreach (var role in roles)
+            // Sistem rolleri
+            string[] roller = { "Admin", "Veteriner", "Uye" };
+            foreach (var rol in roller)
             {
-                if (!await roleManager.RoleExistsAsync(role))
+                if (!await roleManager.RoleExistsAsync(rol))
                 {
-                    await roleManager.CreateAsync(new IdentityRole(role));
+                    await roleManager.CreateAsync(new IdentityRole(rol));
                 }
             }
 
-            // varsayılan yönetici hesabı
+            // Varsayılan yönetici hesabı
             var adminEmail = "b241210006@sakarya.edu.tr";
             var adminUser = await userManager.FindByEmailAsync(adminEmail);
             if (adminUser == null)
@@ -43,7 +43,7 @@ namespace VetKlinik.Data
                 }
             }
 
-            // Örnek Veteriner Kullanıcısı
+            // Örnek veteriner hesabı
             var vetEmail = "vet@klinik.com";
             var vetUser = await userManager.FindByEmailAsync(vetEmail);
             if (vetUser == null)
@@ -62,51 +62,51 @@ namespace VetKlinik.Data
                 }
             }
 
-            // Örnek Hizmetler
-            if (!await context.Services.AnyAsync())
+            // Örnek hizmetler
+            if (!await context.Hizmetler.AnyAsync())
             {
-                var services = new List<Service>
+                var hizmetler = new List<Hizmet>
                 {
-                    new Service { Name = "Genel Muayene", Description = "Detaylı fiziksel kontrol", DurationMinutes = 30, Price = 500 },
-                    new Service { Name = "Aşı Uygulaması", Description = "Karma, kuduz veya iç-dış parazit", DurationMinutes = 20, Price = 400 },
-                    new Service { Name = "Diş Temizliği", Description = "Ultrasonik diş taşı temizliği", DurationMinutes = 60, Price = 1500 },
-                    new Service { Name = "Tıraş ve Bakım", Description = "Tüy kesimi ve tırnak bakımı", DurationMinutes = 45, Price = 650 }
+                    new Hizmet { Ad = "Genel Muayene", Aciklama = "Detaylı fiziksel kontrol", SureDakika = 30, Ucret = 500 },
+                    new Hizmet { Ad = "Aşı Uygulaması", Aciklama = "Karma, kuduz veya iç-dış parazit", SureDakika = 20, Ucret = 400 },
+                    new Hizmet { Ad = "Diş Temizliği", Aciklama = "Ultrasonik diş taşı temizliği", SureDakika = 60, Ucret = 1500 },
+                    new Hizmet { Ad = "Tıraş ve Bakım", Aciklama = "Tüy kesimi ve tırnak bakımı", SureDakika = 45, Ucret = 650 }
                 };
-                context.Services.AddRange(services);
+                context.Hizmetler.AddRange(hizmetler);
                 await context.SaveChangesAsync();
             }
 
-            // Örnek Veteriner ve Müsaitlik Saatleri
-            if (!await context.Veterinarians.AnyAsync())
+            // Örnek veteriner ve haftalık çalışma programı
+            if (!await context.Veterinerler.AnyAsync())
             {
-                var allServices = await context.Services.ToListAsync();
-                var vet1 = new Veterinarian
+                var tumHizmetler = await context.Hizmetler.ToListAsync();
+                var vet1 = new Veteriner
                 {
-                    FullName = "Dr. Ahmet Yılmaz",
-                    Specialty = "Küçük Hayvan & Dahiliye",
+                    AdSoyad = "Dr. Ahmet Yılmaz",
+                    UzmanlikAlani = "Küçük Hayvan & Dahiliye",
                     UserId = vetUser?.Id
                 };
-                context.Veterinarians.Add(vet1);
+                context.Veterinerler.Add(vet1);
                 await context.SaveChangesAsync();
 
-                foreach (var s in allServices)
+                foreach (var hizmet in tumHizmetler)
                 {
-                    context.VeterinarianServices.Add(new VeterinarianService
+                    context.VeterinerHizmetler.Add(new VeterinerHizmet
                     {
-                        VeterinarianId = vet1.Id,
-                        ServiceId = s.Id
+                        VeterinerId = vet1.Id,
+                        HizmetId = hizmet.Id
                     });
                 }
 
                 // Pazartesi - Cuma 09:00 - 17:00
                 for (int d = (int)DayOfWeek.Monday; d <= (int)DayOfWeek.Friday; d++)
                 {
-                    context.VeterinarianSchedules.Add(new VeterinarianSchedule
+                    context.VeterinerProgramlari.Add(new VeterinerProgrami
                     {
-                        VeterinarianId = vet1.Id,
-                        DayOfWeek = (DayOfWeek)d,
-                        StartTime = new TimeSpan(9, 0, 0),
-                        EndTime = new TimeSpan(17, 0, 0)
+                        VeterinerId = vet1.Id,
+                        Gun = (DayOfWeek)d,
+                        BaslangicSaati = new TimeSpan(9, 0, 0),
+                        BitisSaati = new TimeSpan(17, 0, 0)
                     });
                 }
 
